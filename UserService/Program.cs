@@ -1,6 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using UserService.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddControllers();
+
+builder.Services.AddDbContext<UserDbContext>(options =>
+    options.UseInMemoryDatabase("UserDb"));
 
 var app = builder.Build();
 
@@ -10,7 +17,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-app.MapGet("/", () => "Hello World!");
+app.MapControllers();
 
 app.Run();
