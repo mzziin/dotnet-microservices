@@ -9,13 +9,13 @@ namespace UserService.Controllers;
 public class UsersController(UserDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetUsers()
+    public async Task<IActionResult> GetAll()
     {
         return Ok(await db.Users.ToListAsync());
     }
 
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetUser(int id)
+    public async Task<IActionResult> GetById(int id)
     {
         var user = await db.Users.FindAsync(id);
         if (user == null)
@@ -25,15 +25,15 @@ public class UsersController(UserDbContext db) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateUser(User user)
+    public async Task<IActionResult> Create(User user)
     {
         db.Users.Add(user);
         await db.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetUser), new { id = user.Id }, user);
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> UpdateUser(int id, User user)
+    public async Task<IActionResult> Update(int id, User user)
     {
         if (id != user.Id)
             return BadRequest();
@@ -51,7 +51,7 @@ public class UsersController(UserDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteUser(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         var user = await db.Users.FindAsync(id);
         if (user is null)
