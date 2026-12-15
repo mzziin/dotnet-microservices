@@ -1,5 +1,7 @@
-using Microsoft.AspNetCore.Http;
+using UserService.Data;
+using UserService.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace UserService.Controllers;
 
@@ -27,6 +29,7 @@ public class UsersController(UserDbContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(User user)
     {
+        user.Id = 0;
         db.Users.Add(user);
         await db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
@@ -60,5 +63,11 @@ public class UsersController(UserDbContext db) : ControllerBase
         db.Users.Remove(user);
         await db.SaveChangesAsync();
         return NoContent();
+    }
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetMyProfile()
+    {
+        return Ok(new { Service = "User Service", Port = HttpContext.Connection.LocalPort });
     }
 }
