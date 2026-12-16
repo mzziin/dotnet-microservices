@@ -1,18 +1,22 @@
 using BookingService.Clients;
 using BookingService.Data;
 using BookingService.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Contracts.Users;
+using Contracts.Events;
+using Grpc.Core;
 
 namespace BookingService.Controllers;
 
 [ApiController]
 [Route("bookings")]
-public class BookingController(
+public class BookingsController(
     BookingDbContext db,
-    UserClient userClient,
-    EventClient eventClient
-    ) : ControllerBase
+    UserRpc.UserRpcClient userClient,
+    EventRpc.EventRpcClient eventClient
+) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll()
@@ -31,7 +35,7 @@ public class BookingController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(Booking booking)
+    public async Task<IActionResult> Create(Booking booking, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -41,30 +45,45 @@ public class BookingController(
 
         try
         {
-            var userExists = userClient.UserExistsAsync(booking.UserId);
-            var eventExists = eventClient.EventExistsAsync(booking.EventId);
+            var userResponse = await userClient.CheckUserAsync(
+                new CheckUserRequest
+                {
+                    UserId = booking.UserId
+                },
+                deadline: DateTime.UtcNow.AddSeconds(5),
+                cancellationToken: ct
+            );
 
-            await Task.WhenAll (userExists, eventExists);
+            if (!userResponse.Exists)
+                return BadRequest("User does not exist");
 
-            if (!await userExists)
-                return BadRequest("User does not exist.");
+            var eventResponse = await eventClient.CheckEventAsync(
+                new CheckEventRequest
+                {
+                    EventId = booking.EventId
+                },
+                deadline: DateTime.UtcNow.AddSeconds(5),
+                cancellationToken: ct
+            );
 
-            if (!await eventExists)
-                return BadRequest("Event does not exist.");
+            if (!eventResponse.Exists)
+                return BadRequest($"Event with ID {booking.EventId} does not exist.");
         }
-        catch (HttpRequestException ex)
+        catch (RpcException ex)
+            when (ex.StatusCode == Grpc.Core.StatusCode.Unavailable)
         {
-            return StatusCode(503, $"Error communicating with external services: {ex.Message}");
+            return StatusCode(503, "Service unavailable");
         }
-        catch (Exception ex)
+        catch (RpcException ex)
+            when (ex.StatusCode == Grpc.Core.StatusCode.DeadlineExceeded)
         {
-            return StatusCode(500, $"Internal server error: {ex.Message}");
+            return StatusCode(504, "Service request timed out");
         }
 
         booking.Id = 0; // Ensure the ID is set to 0 so that EF Core generates a new ID
 
         db.Bookings.Add(booking);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(GetById), new { id = booking.Id }, booking);
     }
 

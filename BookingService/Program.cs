@@ -1,6 +1,7 @@
 using BookingService.Data;
 using Microsoft.EntityFrameworkCore;
-using BookingService.Clients;
+using Contracts.Users;
+using Contracts.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,18 +12,18 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<BookingDbContext>(options =>
     options.UseInMemoryDatabase("BookingDb"));
 
-builder.Services.AddHttpClient("UserService", client =>
+builder.Services.AddGrpcClient<UserRpc.UserRpcClient>(options =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["Services:UserService:BaseUrl"]!);
-
-    client.Timeout = TimeSpan.FromSeconds(5);
+    options.Address = new Uri(
+        builder.Configuration["Services:BaseUrl:UserService"]!
+    );
 });
 
-builder.Services.AddHttpClient("EventService", client =>
+builder.Services.AddGrpcClient<EventRpc.EventRpcClient>(options =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["Services:EventService:BaseUrl"]!);
-
-    client.Timeout = TimeSpan.FromSeconds(5);
+    options.Address = new Uri(
+        builder.Configuration["Services:BaseUrl:EventService"]!
+    );
 });
 
 var app = builder.Build();
