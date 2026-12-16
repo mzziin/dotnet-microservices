@@ -4,7 +4,7 @@ namespace BookingService.Clients;
 
 public class UserClient(HttpClient httpClient)
 {
-    public async Task<bool> UserExistsAsync(int userId, CancellationToken ct = default)
+    public async Task<bool> CheckUserExistsAsync(int userId, CancellationToken ct = default)
     {
         using var response = await httpClient.GetAsync($"users/{userId}", ct);
 
