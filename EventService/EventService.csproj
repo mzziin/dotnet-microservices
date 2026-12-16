@@ -12,4 +12,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Protobuf Include="../Contracts/Protos/event.proto" GrpcServices="Server" />
+  </ItemGroup>
+
 </Project>

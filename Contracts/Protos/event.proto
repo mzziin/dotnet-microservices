@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "Contracts.Events";
+
+package events;
+
+service EventRpc {
+    rpc CheckEvent (CheckEventRequest) returns (CheckEventResponse);
+}
+
+message CheckEventRequest {
+    int32 event_id = 1;
+}
+
+message CheckEventResponse {
+    bool exists = 1;
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "Contracts.Users";
+
+package users;
+
+service UserRpc {
+    rpc CheckUser (CheckUserRequest) returns (CheckUserResponse);
+}
+
+message CheckUserRequest {
+    int32 user_id = 1;
+}
+
+message CheckUserResponse {
+    bool exists = 1;
+}
