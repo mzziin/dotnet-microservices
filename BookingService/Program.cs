@@ -15,14 +15,14 @@ builder.Services.AddDbContext<BookingDbContext>(options =>
 builder.Services.AddGrpcClient<UserRpc.UserRpcClient>(options =>
 {
     options.Address = new Uri(
-        builder.Configuration["Services:BaseUrl:UserService"]!
+        builder.Configuration["Services:UserService:BaseUrl"]!
     );
 });
 
 builder.Services.AddGrpcClient<EventRpc.EventRpcClient>(options =>
 {
     options.Address = new Uri(
-        builder.Configuration["Services:BaseUrl:EventService"]!
+        builder.Configuration["Services:EventService:BaseUrl"]!
     );
 });
 

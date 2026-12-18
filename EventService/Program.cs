@@ -29,6 +29,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.MapGrpcService<EventGrpcService>();
 app.UseHttpsRedirection();
 app.MapControllers();
 
