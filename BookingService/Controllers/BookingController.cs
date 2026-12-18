@@ -1,7 +1,5 @@
-using BookingService.Clients;
 using BookingService.Data;
 using BookingService.Models;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Contracts.Users;
